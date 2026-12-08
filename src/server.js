@@ -78,6 +78,11 @@ export const createApp = () =>
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const port = Number(process.env.PORT ?? 8080);
-  const server = createApp().listen(port, () => console.log(`Listening on port ${port}`));
+  const server = createApp().listen(port, () => console.log(`Listening on http://localhost:${port}`));
+  server.on('error', (error) => {
+    if (error.code !== 'EADDRINUSE') throw error;
+    console.error(`Port ${port} is already in use. Pick another one, for example: PORT=${port + 1} npm start`);
+    process.exit(1);
+  });
   for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => server.close(() => process.exit(0)));
 }
