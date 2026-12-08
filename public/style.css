@@ -26,7 +26,7 @@ body {
 
 header { display: flex; align-items: center; gap: 16px; }
 h1 { font-size: 18px; margin: 0; }
-#status { margin: 0 auto 0 0; color: var(--muted); }
+#status { margin: 0; color: var(--muted); }
 
 button {
   font: inherit;
@@ -38,7 +38,6 @@ button {
   cursor: pointer;
 }
 button:hover { border-color: var(--accent); }
-#run { background: var(--accent); border-color: var(--accent); color: light-dark(#fff, #08111c); }
 
 main {
   flex: 1;

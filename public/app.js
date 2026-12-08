@@ -73,10 +73,6 @@ input.addEventListener('input', () => {
   clearTimeout(timer);
   timer = setTimeout(run, 600);
 });
-input.addEventListener('keydown', (event) => {
-  if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) run();
-});
-$('run').addEventListener('click', run);
 $('clear').addEventListener('click', () => {
   input.value = '';
   run();
