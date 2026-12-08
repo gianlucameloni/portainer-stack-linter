@@ -46,6 +46,8 @@ npm start   # http://localhost:8080, override with PORT
 2. Use [Conventional Commits](https://www.conventionalcommits.org/) for every commit and for the pull request title. CI checks both, runs the tests and builds the image.
 3. Merge into `main`. If you squash, keep the pull request title as the commit message, because that is what determines the release (in the repository settings, set the squash commit message to default to the pull request title).
 
-On every push to `main`, [semantic-release](https://semantic-release.gitbook.io/) decides from the commits whether to release: `fix` and `perf` give a patch, `feat` a minor, and a breaking change (`!` after the type, or a `BREAKING CHANGE:` footer) a major version. A release creates a Git tag and a GitHub release, then pushes the image tagged `X.Y.Z`, `X.Y`, `X` and `latest`. Other commit types, such as `docs` or `chore`, release nothing.
+On every push to `main`, [semantic-release](https://semantic-release.gitbook.io/) decides from the commits whether to release: `fix` and `perf` give a patch, and `feat` a minor version. While the project is on `0.x`, a breaking change (`!` after the type, or a `BREAKING CHANGE:` footer) also gives a minor version. To move to `1.0.0` and normal major releases, remove `releaseRules` from [`.releaserc.json`](.releaserc.json).
+
+The `0.x` series starts from a `v0.0.0` tag on the first commit, which must be pushed with `main`. A release creates a Git tag and a GitHub release, then pushes the image tagged `X.Y.Z`, `X.Y` and `latest` (plus `X` from `1.0.0`). Other commit types, such as `docs` or `chore`, release nothing.
 
 If the image job fails after a release, use **Re-run failed jobs**.

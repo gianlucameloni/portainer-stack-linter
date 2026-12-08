@@ -4,6 +4,7 @@
     [
       "@semantic-release/commit-analyzer",
       {
+        "releaseRules": [{ "breaking": true, "release": "minor" }],
         "parserOpts": {
           "headerPattern": "^(\\w*)(?:\\((.*)\\))?!?: (.*)$",
           "breakingHeaderPattern": "^(\\w*)(?:\\((.*)\\))?!: (.*)$"
