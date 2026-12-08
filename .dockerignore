@@ -1,0 +1,6 @@
+# Only what the Dockerfile copies is sent to the build.
+*
+!package.json
+!package-lock.json
+!src
+!public
