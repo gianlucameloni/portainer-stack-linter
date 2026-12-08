@@ -5,6 +5,7 @@ A small web app: paste a Portainer (Docker Compose) stack and get back a linted,
 ## What it does
 
 - Lints and fixes the stack with [dclint](https://github.com/zavoloklom/docker-compose-linter), using its default rules. Remaining issues are listed under the result.
+- Gives no output for a stack that is not valid YAML or breaks the Compose schema. Best-practice findings, such as an untagged image, do not block it.
 - Repairs invalid indentation on a best-effort basis and flags the affected lines. Check them. Invalid files over 1500 lines are only reported, not repaired.
 - Preserves comments. If dclint's automatic fixes cannot be applied without losing content or breaking the stack, they are skipped and you are told.
 - Moves `environment` values into `${VARIABLES}`. Multi-line values stay in the stack, with a warning.

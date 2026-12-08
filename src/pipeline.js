@@ -53,6 +53,15 @@ function applyFixes(stack) {
   }
 }
 
+/** Turn dclint's validator output into `services.web: reason`. */
+function describeInvalid({ message }) {
+  const match = /instancePath="([^"]*)".*message="(?:Validation error: )?(.*)"\.$/.exec(message);
+  if (!match) return message;
+  const path = match[1].slice(1).replaceAll('/', '.') || 'top level';
+  const reason = match[2] === 'must NOT have additional properties' ? 'contains a key that Compose does not allow' : match[2];
+  return `${path}: ${reason}`;
+}
+
 /** repair indentation → extract variables → format → lint and fix */
 export function processStack(input) {
   if (typeof input !== 'string' || input.trim() === '') throw new StackError('Paste a stack first.');
@@ -84,5 +93,14 @@ export function processStack(input) {
     stack = result;
   }
 
-  return { stack, env: formatEnv(extracted.env), warnings, issues: lint(stack) };
+  const issues = lint(stack);
+  // An invalid stack would be rejected on deploy, so hand nothing back. Best-practice findings do not block.
+  const invalid = issues.filter((issue) => issue.rule.startsWith('invalid-'));
+  if (invalid.length) {
+    const reasons = invalid.map(describeInvalid);
+    if (repaired.repairs.length) reasons.push(`Indentation was also repaired on line(s) ${repaired.repairs.join(', ')}.`);
+    throw new StackError(`This is not a valid Compose stack.\n${reasons.join('\n')}`);
+  }
+
+  return { stack, env: formatEnv(extracted.env), warnings, issues };
 }

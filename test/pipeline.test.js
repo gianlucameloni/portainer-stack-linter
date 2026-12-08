@@ -229,9 +229,17 @@ test('is stable when run on its own output', () => {
   assert.equal(processStack(first.stack).stack, first.stack);
 });
 
-test('reports schema problems from the linter', () => {
-  const { issues } = processStack(lines('services:', '  a:', '    image: a:1', '    nonsense: true'));
-  assert.ok(issues.some((issue) => issue.rule === 'invalid-schema'));
+test('returns nothing for a stack that breaks the Compose schema', () => {
+  assert.throws(
+    () => processStack(lines('services:', '  a:', '    image: a:1', '    nonsense: true')),
+    (error) => error instanceof StackError && /services\.a: contains a key/.test(error.message),
+  );
+});
+
+test('still returns output when there are only best-practice findings', () => {
+  const { stack, issues } = processStack(lines('services:', '  a:', '    image: nginx', '    ports:', '      - 80:80'));
+  assert.match(stack, /image: nginx/);
+  assert.ok(issues.some((issue) => issue.type === 'error'));
 });
 
 test('rejects input that cannot be a stack', () => {

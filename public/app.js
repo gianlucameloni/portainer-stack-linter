@@ -42,7 +42,7 @@ async function run() {
   if (request !== latest) return; // a newer run has superseded this one
 
   if (!response?.ok) {
-    reset('Failed.');
+    reset('No output: fix the problem below.');
     return show([{ type: 'error', text: result.error }]);
   }
 
