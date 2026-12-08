@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portainer Stack Linter</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Portainer Stack Linter</h1>
+    <p id="status" role="status">Paste a stack to lint and format it.</p>
+  </header>
+
+  <main>
+    <section class="panel" id="input-panel">
+      <div class="title">
+        <label for="input">Current stack</label>
+        <button id="clear" type="button">Clear</button>
+      </div>
+      <textarea id="input" spellcheck="false" autocomplete="off" wrap="off" placeholder="name: my-stack&#10;&#10;services:&#10;  …"></textarea>
+    </section>
+
+    <div class="column">
+      <section class="panel" id="stack-panel">
+        <div class="title">
+          <label for="stack">Updated stack</label>
+          <button type="button" data-copy="stack">Copy</button>
+        </div>
+        <textarea id="stack" spellcheck="false" wrap="off" readonly></textarea>
+      </section>
+
+      <section class="panel" id="env-panel">
+        <div class="title">
+          <label for="env">Environment variables</label>
+          <button type="button" data-copy="env">Copy</button>
+        </div>
+        <textarea id="env" spellcheck="false" wrap="off" readonly></textarea>
+      </section>
+    </div>
+  </main>
+
+  <ul id="messages" aria-label="Linter messages"></ul>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>

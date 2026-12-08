@@ -1,0 +1,16 @@
+name: portainer-stack-linter
+
+services:
+  portainer-stack-linter:
+    image: ghcr.io/gianlucameloni/portainer-stack-linter:latest
+    ports:
+      - '${HOST_PORT:-8080}:8080'
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    # dclint works on temporary files.
+    tmpfs:
+      - /tmp
