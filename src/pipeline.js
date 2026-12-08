@@ -2,6 +2,7 @@ import { isMap } from 'yaml';
 import { extractVariables, formatEnv } from './extract.js';
 import { fix, lint } from './linter.js';
 import { repairIndentation } from './repair.js';
+import { unknownServiceKeys } from './suggest.js';
 import { transplant } from './transplant.js';
 import { keepsComments, parse } from './yaml-utils.js';
 
@@ -54,12 +55,14 @@ function applyFixes(stack) {
 }
 
 /** Turn dclint's validator output into `services.web: reason`. */
-function describeInvalid({ message }) {
+function describeInvalid({ message }, doc) {
   const match = /instancePath="([^"]*)".*message="(?:Validation error: )?(.*)"\.$/.exec(message);
   if (!match) return message;
   const path = match[1].slice(1).replaceAll('/', '.') || 'top level';
-  const reason = match[2] === 'must NOT have additional properties' ? 'contains a key that Compose does not allow' : match[2];
-  return `${path}: ${reason}`;
+  if (match[2] !== 'must NOT have additional properties') return `${path}: ${match[2]}`;
+  const service = /^\/services\/([^/]+)$/.exec(match[1])?.[1];
+  const named = service ? unknownServiceKeys(doc, service) : [];
+  return named.join('\n') || `${path}: contains a key that Compose does not allow`;
 }
 
 /** repair indentation → extract variables → format → lint and fix */
@@ -97,7 +100,8 @@ export function processStack(input) {
   // An invalid stack would be rejected on deploy, so hand nothing back. Best-practice findings do not block.
   const invalid = issues.filter((issue) => issue.rule.startsWith('invalid-'));
   if (invalid.length) {
-    const reasons = invalid.map(describeInvalid);
+    const { doc } = parse(stack);
+    const reasons = invalid.map((issue) => describeInvalid(issue, doc));
     if (repaired.repairs.length) reasons.push(`Indentation was also repaired on line(s) ${repaired.repairs.join(', ')}.`);
     throw new StackError(`This is not a valid Compose stack.\n${reasons.join('\n')}`);
   }

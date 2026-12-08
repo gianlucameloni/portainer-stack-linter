@@ -232,7 +232,14 @@ test('is stable when run on its own output', () => {
 test('returns nothing for a stack that breaks the Compose schema', () => {
   assert.throws(
     () => processStack(lines('services:', '  a:', '    image: a:1', '    nonsense: true')),
-    (error) => error instanceof StackError && /services\.a: contains a key/.test(error.message),
+    (error) => error instanceof StackError && /services\.a: unknown key "nonsense"\./.test(error.message),
+  );
+});
+
+test('names a misspelled key and suggests the right one', () => {
+  assert.throws(
+    () => processStack(lines('services:', '  a:', '    image: a:1', '    environmdwwent:', '      - TOKEN=abc')),
+    /unknown key "environmdwwent"\. Did you mean "environment"\?/,
   );
 });
 
